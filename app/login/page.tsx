@@ -1,20 +1,22 @@
 "use client";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { loginSchema } from "./loginSchema";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 type FormData = {
   email: string;
   password: string;
 };
 
-export default function LoginFormWithForm() {
-  // react-hook-form 사용(useForm)
+export default function LoginFormWithZod() {
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>();
+  } = useForm<FormData>({
+    resolver: zodResolver(loginSchema),
+  });
 
   const onSubmit = (data: FormData) => {
     try {
@@ -27,19 +29,13 @@ export default function LoginFormWithForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <h2>로그인 (useState 버전)</h2>
+      <h2>로그인 (React Hook Form + Zod 버전)</h2>
 
       <div>
         <input
           type="email"
           placeholder="이메일"
-          {...register("email", {
-            required: "이메일을 입력해주세요.",
-            pattern: {
-              value: /\S+@\S+\.\S+/,
-              message: "올바른 이메일 형식이 아닙니다.",
-            },
-          })}
+          {...register("email")}
           className="border border-gray-300 rounded-md p-2"
         />
         {errors.email && (
@@ -51,13 +47,7 @@ export default function LoginFormWithForm() {
         <input
           type="password"
           placeholder="비밀번호"
-          {...register("password", {
-            required: "비밀번호를 입력해주세요.",
-            minLength: {
-              value: 8,
-              message: "비밀번호는 8자 이상이어야 합니다.",
-            },
-          })}
+          {...register("password")}
           className="border border-gray-300 rounded-md p-2"
         />
         {errors.password && (
